@@ -1,0 +1,19 @@
+{
+  "name": "report",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prototype": "pnpm --filter @report/mobile prototype",
+    "dev": "pnpm --filter @report/mobile start",
+    "typecheck": "pnpm --recursive typecheck",
+    "lint": "prettier --check . && pnpm --recursive lint",
+    "test": "pnpm --recursive test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

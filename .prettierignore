@@ -1,0 +1,10 @@
+# Generated or vendored
+pnpm-lock.yaml
+node_modules
+.expo
+dist
+apps/mobile/expo-env.d.ts
+
+# Prose is reviewed by people, not reflowed by a formatter.
+*.md
+apps/mobile/assets

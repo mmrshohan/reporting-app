@@ -52,7 +52,21 @@ docs/                   product, architecture, engineering, and operations
 
 ## Local development
 
-Implementation commands will be added with the initial scaffold. The intended entry points are `pnpm` for the TypeScript monorepo and Docker Compose for PostgreSQL and the production-shaped local environment. No setup command should depend on undocumented machine state.
+Requires Node.js 22 or later and pnpm 10 (`corepack enable` provides the pinned version).
+
+```sh
+pnpm install          # install locked dependencies
+pnpm prototype        # mobile UI in the prototype viewer: http://localhost:7420/prototype
+pnpm dev              # Expo dev server for simulators and devices
+pnpm lint             # formatting and ESLint
+pnpm typecheck        # strict TypeScript across the workspace
+pnpm test             # unit tests (Vitest)
+pnpm format           # apply formatting
+```
+
+The prototype viewer runs the real mobile app inside a phone frame, with every screen one click away, light and dark appearance, and small, standard and large iPhone sizes. It uses its own port, 7420, so it never collides with other local servers. Opening `http://localhost:7420` on a desktop browser redirects to the viewer; a phone-sized browser gets the app itself. Web previews use iOS transitions; verify native behavior (keyboard, haptics, sheets) in a development build on a simulator or device.
+
+Docker Compose for PostgreSQL and the production-shaped local environment arrives with the API. No setup command should depend on undocumented machine state.
 
 ## Guiding principle
 

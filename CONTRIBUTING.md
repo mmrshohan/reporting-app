@@ -27,6 +27,8 @@ build       build production artifacts
 
 These may be implemented as documented package scripts or a Makefile, but contributors should not need to memorize application-specific command sequences.
 
+Current implementation (root `package.json`): `pnpm install` for setup, `pnpm dev`, `pnpm prototype` (mobile UI viewer on port 7420), `pnpm test`, `pnpm lint` (Prettier check plus ESLint), `pnpm typecheck` and `pnpm format`. `build` arrives with the first deployable artifact.
+
 ## Branch and commit conventions
 
 - Branches: `feat/...`, `fix/...`, `docs/...`, `chore/...`, `refactor/...`.
