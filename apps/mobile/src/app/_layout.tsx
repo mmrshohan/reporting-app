@@ -30,6 +30,7 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="home" />
+        <Stack.Screen name="components" />
         <Stack.Screen name="prototype" />
       </Stack>
     </>

@@ -24,6 +24,10 @@ type ScreenEntry = {
 
 const SECTIONS: readonly { title: string; screens: ScreenEntry[] }[] = [
   {
+    title: 'Components',
+    screens: [{ label: 'Button', path: '/components/button', stack: ['/components/button'] }],
+  },
+  {
     title: 'Onboarding',
     screens: [{ label: 'Welcome', path: '/', stack: ['/'] }],
   },

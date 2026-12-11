@@ -66,6 +66,8 @@ pnpm format           # apply formatting
 
 The prototype viewer runs the real mobile app inside a phone frame, with every screen one click away, light and dark appearance, and small, standard and large iPhone sizes. It uses its own port, 7420, so it never collides with other local servers. Opening `http://localhost:7420` on a desktop browser redirects to the viewer; a phone-sized browser gets the app itself. Web previews use iOS transitions; verify native behavior (keyboard, haptics, sheets) in a development build on a simulator or device.
 
+Shared components get a page under **Components** in the viewer (`/components/<name>`) that shows each variant and state at real size. The pages also open in development builds on a device, where press feel and haptics are real; release builds redirect them to the app.
+
 Docker Compose for PostgreSQL and the production-shaped local environment arrives with the API. No setup command should depend on undocumented machine state.
 
 ## Guiding principle
