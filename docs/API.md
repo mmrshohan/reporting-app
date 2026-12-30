@@ -1,15 +1,15 @@
 # API standards
 
-Owner: Backend Engineer. NestJS's generated OpenAPI document is the protocol source of truth.
+Owner: Backend Engineer. The committed, generated OpenAPI document is the protocol source of truth.
 
 ## Contract
 
 - Base path: `/api/v1`.
 - Resource paths use plural nouns and kebab-case when multiple words are required.
 - JSON fields use `camelCase`.
-- Requests and responses use dedicated DTOs, not Prisma models.
+- Validate path, query, headers and payloads with Zod where applicable. Define explicit response schemas; never expose database rows directly.
 - Web and mobile consume a generated TypeScript client from the committed OpenAPI document.
-- CI regenerates the contract and fails when generated output differs.
+- CI regenerates OpenAPI and the TypeScript client and fails on drift. Test the running Express routes against the contract.
 
 ## HTTP behavior
 
@@ -18,7 +18,7 @@ Owner: Backend Engineer. NestJS's generated OpenAPI document is the protocol sou
 - `PATCH` performs partial updates.
 - `DELETE` removes or archives according to the documented resource policy.
 - Status codes and response bodies are consistent across modules.
-- List endpoints are paginated and bounded.
+- Use bounded cursor pagination on lists, explicit timeouts and per-operation rate limits.
 
 ## Authentication and authorization
 
@@ -69,4 +69,4 @@ Owner: Backend Engineer. NestJS's generated OpenAPI document is the protocol sou
 
 ## Documentation
 
-Endpoint summaries, request/response DTOs, authentication requirements, and error responses are declared in NestJS and visible through generated OpenAPI documentation. Narrative policy belongs here; do not manually maintain a second endpoint catalog.
+Generate OpenAPI from route declarations, Zod request/response schemas and explicit metadata for summaries, authentication and error responses. Narrative policy belongs here; do not manually maintain a second endpoint catalog.

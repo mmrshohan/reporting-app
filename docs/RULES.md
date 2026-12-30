@@ -28,7 +28,7 @@ If a change violates one of these rules, it does not ship until the rule is deli
 
 14. UI → client → controller → service → repository is the permitted dependency direction.
 15. OpenAPI is the client/server contract; generated-client drift fails CI.
-16. Schema changes use reviewed Prisma/PostgreSQL migrations and safe rollout patterns.
+16. Schema changes use reviewed, versioned SQL migrations for PostgreSQL and safe rollout patterns.
 17. No microservice, queue, cache, or infrastructure component without a demonstrated need and ADR.
 
 ## Engineering

@@ -1,14 +1,16 @@
 # Roles and ownership
 
+Build and review the mobile UI in the app. Use the component catalog, device checks and [design system](DESIGN.md) for handoff. External design boards are optional references.
+
 Roles are responsibilities, not required headcount. Initially one engineer may wear several hats; the ownership map prevents decisions from falling between them.
 
 | Area | Primary owner | Required consultation |
 |---|---|---|
 | Product scope and acceptance | Product | CTO |
 | Architecture and ADRs | Staff Engineer | Security and affected domain |
-| Next.js web | Web Engineer | Design, Staff Engineer |
+| React web | Web Engineer | Design, Staff Engineer |
 | Expo/React Native mobile | Mobile Engineer | Design, Staff Engineer |
-| NestJS and OpenAPI | Backend Engineer | Security, Staff Engineer |
+| Express, Zod and OpenAPI | Backend Engineer | Security, Staff Engineer |
 | PostgreSQL and migrations | Backend Engineer | Staff Engineer, Operations |
 | Authentication/privacy | Security Engineer | Backend, Product |
 | Transcription/future AI | AI Engineer | Security, Product, Backend |
@@ -30,7 +32,7 @@ Owns cross-system coherence, module boundaries, API/data evolution, performance 
 
 ## Web Engineer
 
-Owns `apps/web`: Next.js rendering, web accessibility, browser draft persistence, generated-client integration, and web performance. Does not create a parallel business backend.
+Owns `apps/web`: React rendering, web accessibility, browser draft persistence, generated-client integration, and web performance. Does not create a parallel business backend.
 
 ## Mobile Engineer
 
@@ -38,7 +40,7 @@ Owns `apps/mobile`: Expo/React Native UI, permissions, recording, secure storage
 
 ## Backend Engineer
 
-Owns `apps/api`, OpenAPI, services, repositories, PostgreSQL schema/migrations, authentication implementation, and durable report/transcription behavior.
+Owns `apps/api`, Express routing, Zod validation, OpenAPI, services, repositories, PostgreSQL schema/migrations, authentication implementation, and durable report/transcription behavior.
 
 ## Security Engineer
 

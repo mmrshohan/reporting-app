@@ -1,6 +1,6 @@
 # ADR-0004 — TypeScript modular monolith and mobile-first delivery
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0005](ADR-0005-reporting-foundation.md). Retained as decision history.
 - **Date:** 2026-10-04
 - **Deciders:** Product owner and CTO
 - **Supersedes:** The core API, database-access, and delivery-order decisions in [ADR-0002](ADR-0002-platform-stack.md)

@@ -12,10 +12,10 @@ No provider is selected yet. OpenAI, ElevenLabs, and other providers may be eval
 
 ## Boundary
 
-Clients never call an AI or transcription provider directly. NestJS exposes product-level capabilities and provider adapters translate external APIs:
+Clients never call an AI or transcription provider directly. The Express API exposes product-level capabilities and provider adapters translate external APIs:
 
 ```text
-Web/mobile → NestJS service → provider interface → configured provider
+Web/mobile → application service → provider interface → configured provider
 ```
 
 Provider keys, cost controls, timeouts, retries, consent enforcement, and audit metadata remain server side.
@@ -62,6 +62,12 @@ synthesize_speech(text, voice_preferences) → audio # later
 - Transcription remains editable and never submits a report automatically.
 - Refinement never silently replaces text or submits a report; the user reviews and accepts the result.
 - Future prompts are versioned and reviewed like code.
+
+## Planned intelligence and tools
+
+Summaries, blocker detection, recommendations, task extraction and knowledge search are future capabilities. Retrieve only authorized context. Validate structured model outputs with Zod and distinguish the original, suggestion and approved revision. Link suggestions to accessible sources. Audit actions without logging sensitive content.
+
+Require explicit approval before submitting reports, creating tasks or sending changes to another tool. MCP clients use the same permission checks as the app. Background work must be retry-safe, observable and independent of typing; start with PostgreSQL-backed jobs when needed.
 
 ## Deliberate exclusions
 

@@ -6,11 +6,13 @@ Read [README.md](README.md), [docs/TECH_STACK.md](docs/TECH_STACK.md), [docs/RUL
 
 ## Toolchain
 
-- Node.js LTS and pnpm for Next.js, Expo, NestJS, and shared TypeScript packages.
+`main` currently contains guidance and templates. For runnable code, follow the [prototype checkout instructions](README.md#local-development). The toolchain below applies to implementation work.
+
+- Node.js LTS and pnpm for React, Expo, Express, and shared TypeScript packages.
 - Docker and Docker Compose for PostgreSQL and the production-shaped local stack.
 - Xcode and Android Studio for local mobile development builds.
 
-Exact versions and working commands will be committed with the implementation scaffold. Lockfiles are authoritative.
+Use the root package manifest and lockfile for installed versions. The [stack](docs/TECH_STACK.md) describes the target, not a list of packages to install now. Keep `pnpm test` passing during the planned Vitest-to-Jest migration.
 
 ## Expected root commands
 
@@ -26,6 +28,8 @@ build       build production artifacts
 ```
 
 These may be implemented as documented package scripts or a Makefile, but contributors should not need to memorize application-specific command sequences.
+
+Prototype snapshot only (root `package.json`): `pnpm install` for setup, `pnpm dev`, `pnpm prototype` (mobile UI viewer on port 7420), `pnpm test`, `pnpm lint` (Prettier check plus ESLint), `pnpm typecheck` and `pnpm format`. `build` arrives with the first deployable artifact.
 
 ## Branch and commit conventions
 
@@ -50,7 +54,7 @@ Follow [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md). Do not request review with kn
 ## Naming quick reference
 
 - TypeScript: `camelCase` functions, `PascalCase` components/types, `kebab-case` files, `use...` hooks.
-- NestJS: domain modules, thin controllers, use-case services, persistence repositories, and dedicated DTOs.
+- Express: group routes by domain, validate with Zod, authorize in services, and keep `pg` queries in repositories.
 - PostgreSQL: plural `snake_case` tables, `snake_case` columns, `<entity>_id` foreign keys.
 - API: plural resource paths and `camelCase` JSON.
 

@@ -1,10 +1,10 @@
 # Changelog
 
-All notable user-visible changes will be recorded here once implementation begins. Releases follow semantic versioning and Conventional Commits.
+All notable user-visible changes will be recorded here as the product evolves. Releases follow semantic versioning and Conventional Commits.
 
 ## Unreleased
 
 - Defined the commercial web/mobile reporting platform architecture.
 - Established engineering, API, security, review, shipping, and operational standards.
 - Deferred production-edge and speech/AI provider selection until their operating constraints are known.
-- Adopted a mobile-first TypeScript modular monolith with Expo, Next.js, NestJS, PostgreSQL, and provider-neutral AI boundaries.
+- Updated the [engineering direction](docs/decisions/ADR-0005-reporting-foundation.md): Expo/React Native first, React web later, one Express + Zod API and direct PostgreSQL access with `pg`. No runtime migration in this change.

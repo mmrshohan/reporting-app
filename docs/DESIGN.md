@@ -2,6 +2,10 @@
 
 Owner: Designer. Anything with pixels must satisfy these rules and the design requirements in [RULES.md](RULES.md).
 
+## Working surface
+
+Build real screens in `apps/mobile` and reusable states in its component catalog. In the [prototype checkout](../README.md#local-development), use `pnpm prototype` for fast iteration and a native development build on physical devices for gestures, keyboard, accessibility, motion and haptics. The preview is not the web client. Design the React web experience separately against the same tokens and API.
+
 ## Philosophy
 
 Minimal, but **crafted** — never empty or lazy. Minimalism here means: remove until only the essential remains, then perfect what's left. Generous space, strong hierarchy, restraint in color, precision in alignment. The user should feel calm and in control, and sense that every corner was considered. "Simple" is the hardest thing to make look effortless; we put the work in.
@@ -49,21 +53,27 @@ Semantic tokens, not raw hex, in components. Light and dark from day one (dark i
 ```
 bg            surface background
 surface       raised card / sheet
+fill          input and control fill on bg
+fillRaised    input and control fill on surface (sheets in dark mode)
 text          primary text
-textMuted     secondary text
+textMuted     secondary text; also the focus border of an input
+textSubtle    placeholders and inactive markers (≥3:1 on fills)
 border        hairline separators (used sparingly)
 accent        the single brand/action color
 accentText    text on accent
+link          accent at text size where accent lacks contrast (caret, selection)
 danger        destructive
 success       confirmation
+scrim         dimming behind modal surfaces
 ```
+Contrast pairs for both palettes are asserted in `packages/design-tokens/src/colors.test.ts`; a new pairing gets a test before it ships.
 Discipline: **one accent color.** The UI is near-monochrome; the accent marks the one thing that matters on a screen. Semantic names mean dark mode is a token swap, not a rewrite.
 
 ### Radius & elevation
 ```
 radius.sm = 8     radius.md = 12    radius.lg = 16    radius.full = 999
 ```
-Elevation via soft shadow + surface, not hard borders. Shadows are subtle; if you notice the shadow, it's too strong.
+Elevation via soft shadow + surface, not hard borders. Shadows are subtle; if you notice the shadow, it's too strong. In light mode `surface` equals `bg`, so a card that must read as an object (not a section) may add a `border` hairline; in dark mode the lighter `surface` is the edge. Sheets present on `surface`, and their inputs use `fillRaised`.
 
 ### Iconography
 One icon set, consistent stroke weight, sized to the type scale. Icons support text, rarely replace it.
@@ -81,6 +91,7 @@ easing.standard cubic-bezier(0.2, 0, 0, 1)     enter
 easing.exit     cubic-bezier(0.4, 0, 1, 1)      exit
 easing.spring   for gestures — critically damped, no wobble
 ```
+The one exception to "no wobble" is `celebratory` in `apps/mobile/src/lib/motion.ts` (damping ratio 0.8): a slight overshoot reserved for a moment of completion, such as a verified email. It is never used for navigation, input feedback, or anything that repeats.
 - Prefer platform-native, compositor-friendly animations. Add an animation library only when platform capabilities cannot meet a specified interaction.
 - **Proximity / spatial motion:** elements animate *from where they came* — a sheet rises from the button, a detail expands from its list row. Motion explains the spatial relationship, it isn't garnish.
 - Respect "reduce motion" OS setting — fall back to a fast fade.
@@ -90,6 +101,8 @@ easing.spring   for gestures — critically damped, no wobble
 
 - Every tappable target ≥ 44×44pt.
 - Every action gives immediate feedback (press state within `motion.fast`), even before the network.
+- Errors and notices are different things. An **error** asks the person to fix something: `danger` color, icon, error haptic, and a shake only when their input was rejected. A **notice** reports something the system did or found (an existing account, an expired code it already replaced): muted text, an inline next step, no red, no haptic.
+- Back always works. Leaving a screen mid-request cancels it from the person's point of view: a result that arrives after they left is ignored, never navigated to.
 - Draft input updates locally and immediately. Network submission never blocks typing, and a failed request preserves the draft.
 - Empty states are designed, not blank — one line of guidance + the primary action.
 - Errors are calm and recoverable, never a dead end.

@@ -40,7 +40,7 @@ Create a class only when it represents state, lifecycle, a domain concept, or an
 
 Apply the rule of three to abstractions: a second similar case may be coincidence; abstract when the shared contract is stable and a third use makes the benefit clear. Security and protocol interfaces are exceptions when the boundary itself is the requirement.
 
-## TypeScript, React, Expo, and NestJS
+## TypeScript, React, Expo, and Express
 
 ### Compiler settings
 
@@ -72,20 +72,20 @@ Enable `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `useU
 - Do not introduce global state until state is demonstrably cross-feature.
 - Accessibility labels, focus behavior, reduced motion, loading, empty, and error states are part of completion.
 
-### NestJS rules
+### Express rules
 
 - Organize by product domain module, not technical layer across the entire application.
 - Controllers contain transport concerns only; business policy belongs in services and persistence in repositories.
-- DTO classes define validated API input/output and never double as Prisma persistence models.
-- Guards authenticate and establish request context; services still authorize the requested workspace action.
-- Interceptors and exception filters centralize request IDs, safe error envelopes, and observability.
-- Use dependency injection at real boundaries; do not create an interface and provider token for every class.
+- Use Zod schemas for boundary validation and explicit response mapping. Keep database row types private.
+- Express middleware authenticates and establishes request context; services still authorize the requested workspace action.
+- Set request IDs and telemetry in middleware. Map failures to safe API envelopes in one error handler.
+- Pass dependencies explicitly. Do not build a framework around simple functions.
 - Use timezone-aware UTC instants and explicit domain types for lifecycle states.
 - Catch specific errors only when the layer can recover, enrich, or translate them.
 
 ## API contract
 
-NestJS DTOs and controller metadata generate the OpenAPI source of truth. Generate the TypeScript client from OpenAPI and fail CI on drift. Do not manually recreate response shapes in clients. See [API.md](API.md).
+Zod schemas and Express route metadata generate the OpenAPI source of truth. Generate the TypeScript client from OpenAPI and fail CI on drift. Do not manually recreate response shapes in clients. See [API.md](API.md).
 
 ## Database rules
 
@@ -96,7 +96,8 @@ NestJS DTOs and controller metadata generate the OpenAPI source of truth. Genera
 - Required invariants belong in PostgreSQL constraints as well as application validation.
 - Every tenant-owned record has `workspace_id`; every access path enforces membership.
 - Transactions cover operations that must succeed or fail together.
-- All schema changes are reviewed Prisma/PostgreSQL migrations and are tested against real PostgreSQL.
+- Use `pg` parameter binding for values. Allowlist dynamic identifiers. Keep every statement in a transaction on one checked-out client, roll back on failure and release it in `finally`.
+- Record applied migration versions. Review SQL migrations under `database/migrations/` and test fresh and upgrade paths on real PostgreSQL.
 - Production migrations are forward-only and use expand–migrate–contract for breaking changes.
 - Never edit a migration already applied outside local development.
 - Query plans and indexes are measured; no speculative indexes or caches.
@@ -116,12 +117,14 @@ NestJS DTOs and controller metadata generate the OpenAPI source of truth. Genera
 
 | Layer | Purpose | Tools |
 |---|---|---|
-| TypeScript unit | domain rules and pure transformations | Vitest |
-| API integration | NestJS, PostgreSQL, auth, permissions | Vitest + Supertest + Testcontainers |
+| TypeScript unit | domain rules and pure transformations | Jest |
+| API integration | Express, PostgreSQL, auth, permissions | Jest + real PostgreSQL |
 | Contract | OpenAPI and generated TypeScript client | generation/drift check |
-| Web/mobile unit | functions and hooks | Vitest/Jest |
+| Web/mobile unit | functions and hooks | Jest |
 | Component | rendering and interaction | Testing Library |
 | End-to-end | a few critical journeys | Playwright for web; Maestro for mobile |
+
+These are target tools. Until the migration to Jest, run the [prototype](../README.md#local-development) Vitest suites through `pnpm test` and preserve all cases.
 
 Tests use behavior names such as `rejects report submission from a non-member`. Do not mock the database in tests claiming to prove database behavior. External AI providers are replaced by deterministic fake adapters. A flaky test is a broken test; diagnose it rather than hiding it behind retries.
 
@@ -140,7 +143,8 @@ Coverage is a diagnostic, not the goal. Critical behavior requires explicit test
 ## Performance
 
 - Measure user-visible latency, API p95, error rate, mobile startup, and transcription duration.
-- Set budgets per critical journey before optimizing it.
+- Initial targets, not measured results: feedback under 100 ms; sustained 60 fps (120 where supported); mobile cold start under 2 seconds on reference devices; common API reads under 150 ms and writes under 300 ms at server-side p95.
+- Record device, build, dataset and load with results. Measure AI latency separately. Test offline draft editing and verify long operations never block typing.
 - Avoid N+1 queries and unbounded list endpoints.
 - Bound audio size/duration and report request size.
 - Profile before caching or parallelizing.

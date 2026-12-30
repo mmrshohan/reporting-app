@@ -1,10 +1,22 @@
 # MODEL ROUTING
 
+Check the [checkout guide](README.md#local-development) before running app commands.
 Before architecture or implementation work, read `AGENTS.md`,
 `docs/TECH_STACK.md`, `docs/ARCHITECTURE.md`, and the relevant ADRs.
-The active product foundation is mobile-first Expo/React Native,
-Next.js, NestJS, PostgreSQL, versioned REST/OpenAPI, and provider-neutral
-AI in a strict TypeScript monorepo. Material changes require an ADR.
+Read `docs/DESIGN.md` and `docs/ROLES.md` before UI work. Work in the
+app unless asked otherwise. Material stack changes require an ADR.
+
+Build Report for individuals and teams: type or dictate, review, then
+submit to the intended workspace. Use the real mobile UI for prototypes.
+Keep mock providers behind replaceable boundaries. Verify rendered states
+on devices and preserve drafts through offline, error and retry paths.
+
+Follow [ADR-0005](docs/decisions/ADR-0005-reporting-foundation.md): strict TypeScript and pnpm;
+Expo/React Native first, React web later; Node.js LTS with Express and Zod;
+one modular API under `/api/v1` with OpenAPI and a generated client;
+self-hosted PostgreSQL with `pg` and parameterized SQL. Keep identity
+product-owned and AI provider-neutral. Require user approval for AI actions
+that change records. Future MCP tools must reuse workspace authorization.
 
 ## Principle
 
