@@ -5,25 +5,25 @@ Owner: Staff Engineer. Material changes require an architecture decision record 
 ## System shape
 
 ```text
-Web browser ──▶ Next.js ───────────────┐
+Web browser ──▶ React ─────────────────┐
                                        │ HTTPS /api/v1
 Mobile app ──▶ Expo + React Native ────┤
                                        ▼
-                               NestJS modular API
+                               Express modular API
                               ┌────────┴────────┐
                               ▼                 ▼
                          PostgreSQL        AI providers
 ```
 
-Production requires an HTTPS edge that routes `/api/*` to NestJS and other requests to Next.js. The specific reverse proxy, load balancer, or managed edge is deliberately selected during deployment, when the host and operational constraints are known. It is infrastructure and never part of NestJS or the product contract.
+Production requires an HTTPS edge that routes `/api/*` to Express and web requests to the React application when available. The specific reverse proxy, load balancer, or managed edge is deliberately selected during deployment, when the host and operational constraints are known. It is infrastructure and never part of Express or the product contract.
 
 ## Responsibilities
 
-### Next.js web
+### React web
 
 - Web rendering, navigation, forms, accessibility, and local draft recovery.
 - Uses the generated API client; does not own business rules or direct database access.
-- May perform web-specific rendering on the server, but the public product API remains NestJS.
+- Choose build tooling when web delivery starts. The mobile browser preview does not establish a web stack.
 
 ### Expo and React Native mobile
 
@@ -31,9 +31,9 @@ Production requires an HTTPS edge that routes `/api/*` to NestJS and other reque
 - Uses Expo development builds rather than Expo Go for production work.
 - Hermes is the JavaScript runtime; native code remains available through Expo prebuild and development builds.
 
-### NestJS core API
+### Express core API
 
-- The single core API for web and mobile, running on Node.js LTS with the default Express adapter.
+- The single core API for web and mobile, running on Node.js LTS with Express routing, shared middleware and Zod schemas.
 - Owns authentication, authorization, workspace rules, report lifecycle, AI orchestration, and the OpenAPI contract.
 - Controllers remain thin; services own use cases and transaction boundaries; repositories own persistence.
 - Begins as one deployable modular monolith. Domain modules are explicit boundaries, not separate services.
@@ -42,7 +42,7 @@ Production requires an HTTPS edge that routes `/api/*` to NestJS and other reque
 
 - System of record for accounts, workspaces, memberships, reports, revisions, sessions, and transcription metadata.
 - Self-hosted in the initial architecture.
-- Accessed through the latest stable Prisma ORM behind repository interfaces; changed only through reviewed migrations.
+- Accessed via `pg` repositories using parameterized SQL; schema changes use versioned, reviewed SQL migrations.
 - Sensitive tenant tables use PostgreSQL row-level security as defense in depth in addition to application authorization.
 
 ### AI providers
@@ -54,9 +54,8 @@ Production requires an HTTPS edge that routes `/api/*` to NestJS and other reque
 ## Dependency direction
 
 ```text
-UI → generated API client → controller → service → repository → PostgreSQL
-                                      ↓
-                               provider interface
+UI → generated client → Express routes → services → repositories → PostgreSQL
+Future MCP tools and webhook handlers → services → provider adapters
 ```
 
 - Controllers validate HTTP input, authenticate, and translate results.
@@ -64,6 +63,10 @@ UI → generated API client → controller → service → repository → Postgr
 - Repositories execute persistence operations and do not return HTTP responses.
 - Provider implementations translate third-party APIs behind stable internal interfaces.
 - Cross-feature use goes through a feature's public service interface, never deep imports.
+
+## Future integrations
+
+MCP tools for Claude or Codex and connectors such as Linear are additional entry points, not separate business APIs. Map delegated OAuth access to a user, workspace and permitted actions. Verify webhook authenticity and deduplicate deliveries. Enforce current permissions inside services on every call; never expose database access to agents. Read, draft, submit and create-task permissions are distinct.
 
 ## Planned repository layout
 
@@ -81,15 +84,17 @@ apps/
     lib/
   api/src/
     main.ts
-    app.module.ts
-    platform/
-    modules/
-      identity/
-      workspaces/
-      reports/
-      transcriptions/
-      ai/
-      audit/
+    auth/
+    users/
+    workspaces/
+    memberships/
+    reports/
+    transcriptions/
+    ai/
+    audit/
+    tasks/           # later
+    integrations/    # later
+    notifications/   # later
 packages/
   api-client/
   design-tokens/
@@ -132,7 +137,7 @@ State changes occur through application services and produce revision/audit info
 1. The client requests microphone permission.
 2. Holding the control records bounded audio.
 3. The client sends multipart audio to `POST /api/v1/transcriptions`.
-4. NestJS validates authentication, workspace access, format, duration, and size.
+4. The Express API validates authentication, workspace access, format, duration, and size.
 5. The transcription service calls the configured provider with a timeout.
 6. The API returns editable transcript text and non-sensitive metadata.
 7. The client inserts the transcript into the local draft.
@@ -153,15 +158,15 @@ See [SECURITY.md](SECURITY.md) for the full boundary.
 
 ## Local drafts and offline behavior
 
-Version one preserves unsent drafts locally and retries failed submissions. It does not implement a general multi-device synchronization protocol. Web local persistence and mobile local persistence are adapters behind a draft-store interface so full synchronization can be designed later without embedding storage calls throughout UI components.
+Persist drafts in SQLite on mobile and IndexedDB on web, scoped by account and workspace. Show saved locally, pending, failed and server-confirmed states separately. Reuse the same submission key on retry. Never redirect a draft to another workspace or block editing on an AI request. It does not implement a general multi-device synchronization protocol. Web local persistence and mobile local persistence are adapters behind a draft-store interface so full synchronization can be designed later without embedding storage calls throughout UI components.
 
 ## Deployment
 
 The initial production deployment is a small Docker Compose stack on a VPS. The production edge is a deployment-time decision:
 
 ```text
-HTTPS edge → Next.js
-           → Node.js/NestJS → PostgreSQL
+HTTPS edge → React web client
+           → Node.js/Express → PostgreSQL
 ```
 
 PostgreSQL is not publicly exposed. Encrypted off-server backups and restore verification are mandatory. A separate database host, worker, Redis, or load balancer is added only after reliability or measured load requires it.

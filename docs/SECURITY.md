@@ -5,7 +5,7 @@ Owner: Security Engineer. Authentication, authorization, user-content handling, 
 ## Trust boundaries
 
 - Web and mobile clients are untrusted.
-- NestJS is the only public business API and validates every boundary.
+- The Express API validates external input. All entry points, including future MCP tools, must use the same service-level authorization.
 - PostgreSQL is private and reachable only by approved application/administrative paths.
 - AI and transcription providers are external processors; content sent to them leaves our trust boundary.
 - The selected production HTTPS edge is a trust boundary; its implementation is decided with the deployment environment.
@@ -48,8 +48,8 @@ Owner: Security Engineer. Authentication, authorization, user-content handling, 
 
 ## Application security
 
-- Validate all request data through NestJS DTO validation and enforce payload limits at the production edge and NestJS.
-- Use parameterized database operations through Prisma or reviewed parameterized SQL; never concatenate untrusted SQL.
+- Validate request data with Zod and enforce payload limits at the production edge and in Express.
+- Use parameterized SQL with `pg`; never concatenate untrusted SQL.
 - Escape/sanitize user content according to output context.
 - Configure restrictive CORS; prefer same-origin web API routing.
 - Configure security headers and HTTPS-only production traffic.

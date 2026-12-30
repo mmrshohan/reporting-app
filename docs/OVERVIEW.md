@@ -10,7 +10,9 @@ Report provides one focused workflow:
 
 > Type or dictate a report, review it, and submit it to the correct workspace.
 
-The product is led by an Expo/React Native mobile application and supported by an intentional Next.js web application. Both clients use the same independent NestJS/OpenAPI contract.
+Build the Expo/React Native app first, then a React web experience on the same versioned Express API. The [mobile prototype](superpowers/specs/2026-12-11-onboarding-auth-ui.md) uses real screens and simulated authentication; it is not a separate throwaway app.
+
+The longer-term goal is work intelligence: use authorized reports to answer questions, surface blockers and suggest tasks. Keep the original report, the suggestion and the user's decision distinct. A team member must be able to trace a recommendation to a source they can access.
 
 ## Customers and ownership
 
@@ -37,7 +39,8 @@ Every report belongs to exactly one workspace. The same user may own a personal 
 - Real-time collaborative editing.
 - AI-generated report drafting or refinement.
 - Custom report-template marketplace.
-- Calendar and third-party integrations.
+- Report summaries, recommendations, task extraction and organizational search.
+- Scoped integrations with tools such as Claude, Codex and Linear through MCP, OAuth and webhooks.
 - Advanced analytics and enterprise administration.
 - Retention of raw audio.
 

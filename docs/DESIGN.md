@@ -2,6 +2,10 @@
 
 Owner: Designer. Anything with pixels must satisfy these rules and the design requirements in [RULES.md](RULES.md).
 
+## Working surface
+
+Build real screens in `apps/mobile` and reusable states in its component catalog. Use `pnpm prototype` for fast iteration and a native development build on physical devices for gestures, keyboard, accessibility, motion and haptics. The preview is not the web client. Design the React web experience separately against the same tokens and API.
+
 ## Philosophy
 
 Minimal, but **crafted** — never empty or lazy. Minimalism here means: remove until only the essential remains, then perfect what's left. Generous space, strong hierarchy, restraint in color, precision in alignment. The user should feel calm and in control, and sense that every corner was considered. "Simple" is the hardest thing to make look effortless; we put the work in.
